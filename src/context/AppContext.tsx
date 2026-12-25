@@ -3,9 +3,14 @@ import { toast } from 'sonner';
 import { grantApi } from '../lib/api';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import { trackEvent } from '../lib/telemetry';
-import type { PlatformSnapshot, Profile } from '../types/grant';
+import type { FundingCategory, PlatformSnapshot, Profile } from '../types/grant';
 
 const SESSION_KEY = 'cmgf_active_profile_id';
+
+export interface GrantPreset {
+  amount: number;
+  category: FundingCategory;
+}
 
 interface AppContextValue {
   route: string;
@@ -18,6 +23,9 @@ interface AppContextValue {
   loginAs: (profile: Profile) => void;
   logout: () => void;
   isStaff: boolean;
+  grantPreset: GrantPreset | null;
+  startApplicationWithPreset: (amount: number, category: FundingCategory) => void;
+  clearGrantPreset: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -30,6 +38,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<PlatformSnapshot | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [grantPreset, setGrantPreset] = useState<GrantPreset | null>(null);
   const [activeProfileId, setActiveProfileId] = useState<string | null>(() => {
     try {
       return localStorage.getItem(SESSION_KEY);
@@ -46,6 +55,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setRoute(normalized);
     window.scrollTo({ top: 0, behavior: 'auto' });
     trackEvent('page_view', { path: normalized });
+  }, []);
+
+  const startApplicationWithPreset = useCallback(
+    (amount: number, category: FundingCategory) => {
+      setGrantPreset({ amount, category });
+      trackEvent('grant_explorer_apply_click', { amount, category });
+      navigate('/apply');
+    },
+    [navigate]
+  );
+
+  const clearGrantPreset = useCallback(() => {
+    setGrantPreset(null);
   }, []);
 
   useEffect(() => {
@@ -151,6 +173,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loginAs,
         logout,
         isStaff,
+        grantPreset,
+        startApplicationWithPreset,
+        clearGrantPreset,
       }}
     >
       {children}

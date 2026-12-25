@@ -55,7 +55,7 @@ const STEPS = [
 ];
 
 export function ApplyPage() {
-  const { currentUser, snapshot, refreshSnapshot, navigate } = useApp();
+  const { currentUser, snapshot, refreshSnapshot, navigate, grantPreset, clearGrantPreset } = useApp();
 
   const existingDraft =
     currentUser && snapshot
@@ -128,10 +128,23 @@ export function ApplyPage() {
       setDraftId(existingDraft.id);
       setStep(Math.min(7, Math.max(1, existingDraft.current_step || 1)));
       setDetails(existingDraft.details);
-      setFunding(existingDraft.funding_request);
+      setFunding(
+        grantPreset
+          ? {
+              ...existingDraft.funding_request,
+              requested_amount: grantPreset.amount,
+              primary_category: grantPreset.category,
+            }
+          : existingDraft.funding_request
+      );
       setDocuments(existingDraft.documents || []);
       setCertified(Boolean(existingDraft.certified));
-      toast.message('Resumed your saved draft application.');
+      if (grantPreset) {
+        toast.success(`Applied your ${formatCurrency(grantPreset.amount)} explorer selection to your draft.`);
+        clearGrantPreset();
+      } else {
+        toast.message('Resumed your saved draft application.');
+      }
     } else {
       const [first, ...rest] = (currentUser.full_name || '').split(' ');
       setDetails((prev) => ({
@@ -142,8 +155,24 @@ export function ApplyPage() {
         mobile_number: prev.mobile_number || currentUser.phone || '',
         state: currentUser.state || prev.state || 'IL',
       }));
+      if (grantPreset) {
+        setFunding((prev) => ({
+          ...prev,
+          requested_amount: grantPreset.amount,
+          primary_category: grantPreset.category,
+          estimated_costs: [
+            {
+              id: 'cost-1',
+              label: grantPreset.category,
+              amount: grantPreset.amount,
+              notes: '',
+            },
+          ],
+        }));
+        clearGrantPreset();
+      }
     }
-  }, [currentUser, existingDraft]);
+  }, [currentUser, existingDraft, grantPreset, clearGrantPreset]);
 
   const persistDraft = async (nextStep = step, silent = true) => {
     if (!currentUser || submittedRecord) return null;
@@ -324,39 +353,39 @@ export function ApplyPage() {
   if (submittedRecord) {
     return (
       <div className="max-w-[780px] mx-auto px-5 md:px-8 py-14 md:py-20">
-        <div className="bg-white border border-[#DFD9CE] p-8 md:p-12 space-y-8">
-          <div className="text-center space-y-3 pb-8 border-b border-[#DFD9CE]">
-            <CheckCircle2 className="w-12 h-12 text-[#14452F] mx-auto" />
-            <p className="text-xs font-medium tracking-wider text-[#8C6A2E]">Submission Confirmed</p>
-            <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#1C1A17]">
+        <div className="bg-white border border-[#DDD5C7] p-8 md:p-12 space-y-8">
+          <div className="text-center space-y-3 pb-8 border-b border-[#DDD5C7]">
+            <CheckCircle2 className="w-12 h-12 text-[#12402C] mx-auto" />
+            <p className="text-xs font-medium tracking-wider text-[#916E2F]">Submission Confirmed</p>
+            <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#191714]">
               Your application has been received.
             </h1>
-            <p className="text-sm text-[#5C564D] max-w-lg mx-auto leading-relaxed">
+            <p className="text-sm text-[#5A5349] max-w-lg mx-auto leading-relaxed">
               Our program officers review complete applications with a target decision or clear
               verification update within 24 hours.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm bg-[#FAF8F4] border border-[#DFD9CE] p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm bg-[#FAF7F1] border border-[#DDD5C7] p-6">
             <div>
-              <p className="text-xs text-[#5C564D]">Application Reference Number</p>
-              <p className="font-mono text-lg font-semibold text-[#14452F] mt-1 tabular-nums">
+              <p className="text-xs text-[#5A5349]">Application Reference Number</p>
+              <p className="font-mono text-lg font-semibold text-[#12402C] mt-1 tabular-nums">
                 {submittedRecord.reference_number}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#5C564D]">Requested Grant Amount</p>
-              <p className="font-mono text-lg font-medium text-[#1C1A17] mt-1 tabular-nums">
+              <p className="text-xs text-[#5A5349]">Requested Grant Amount</p>
+              <p className="font-mono text-lg font-medium text-[#191714] mt-1 tabular-nums">
                 {formatCurrency(submittedRecord.funding_request.requested_amount)}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#5C564D]">Submitted Date</p>
-              <p className="text-[#1C1A17] mt-1">{formatDateTime(submittedRecord.submitted_at)}</p>
+              <p className="text-xs text-[#5A5349]">Submitted Date</p>
+              <p className="text-[#191714] mt-1">{formatDateTime(submittedRecord.submitted_at)}</p>
             </div>
             <div>
-              <p className="text-xs text-[#5C564D]">Target Review Update</p>
-              <p className="text-[#1C1A17] mt-1">{formatDateTime(submittedRecord.sla_due_at)}</p>
+              <p className="text-xs text-[#5A5349]">Target Review Update</p>
+              <p className="text-[#191714] mt-1">{formatDateTime(submittedRecord.sla_due_at)}</p>
             </div>
           </div>
 
@@ -382,63 +411,80 @@ export function ApplyPage() {
   );
   const itemizedTotal = calculateEstimatedTotal(funding.estimated_costs);
 
+  const progressPct = Math.round((step / STEPS.length) * 100);
+
   return (
-    <div className="max-w-[960px] mx-auto px-5 md:px-8 py-10 md:py-14 space-y-8">
+    <div className="max-w-[980px] mx-auto px-5 md:px-8 py-10 md:py-14 space-y-7">
       {/* Header & Autosave Status */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#DFD9CE]">
+      <div className="bg-[#0B2B1E] text-[#FAF7F1] rounded-md p-6 md:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
         <div>
-          <p className="text-xs font-medium tracking-wider text-[#8C6A2E] mb-1">
-            National Direct Cash Grant Application
+          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#D9BF84] mb-1.5">
+            National Direct Cash Grant · Target Request{' '}
+            <span className="font-mono tabular-nums">{formatCurrency(funding.requested_amount)}</span>
           </p>
-          <h1 className="font-serif text-3xl font-medium text-[#1C1A17]">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium">
             {STEPS[step - 1].num}. {STEPS[step - 1].title}
           </h1>
         </div>
-        <div className="flex items-center gap-3 text-xs text-[#5C564D] shrink-0">
+        <div className="flex items-center gap-3 text-xs text-[#CFE0D5] shrink-0">
           <span className="tabular-nums">
             {savingLabel === 'saving' ? 'Saving draft...' : savingLabel === 'saved' ? 'All changes saved' : 'Autosave active'}
           </span>
-          <Button variant="outline" size="sm" onClick={() => persistDraft(step, false)}>
+          <Button variant="outlineLight" size="sm" onClick={() => persistDraft(step, false)}>
             <Save className="w-3.5 h-3.5" />
             Save Draft
           </Button>
         </div>
       </div>
 
-      {/* Mobile-friendly 7-step progress rail */}
-      <nav aria-label="Application steps" className="overflow-x-auto pb-1">
-        <div className="flex items-center gap-2 min-w-max">
-          {STEPS.map((s) => {
-            const active = s.num === step;
-            const completed = s.num < step;
-            return (
-              <button
-                key={s.num}
-                type="button"
-                onClick={() => {
-                  if (s.num <= step || validateCurrentStep(step)) {
-                    setStep(s.num);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                }}
-                className={`px-3 py-2 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#14452F] text-[#FAF8F4] border-[#14452F]'
-                    : completed
-                      ? 'bg-[#EBF2EE] text-[#14452F] border-[#BCD1C4]'
-                      : 'bg-white text-[#5C564D] border-[#DFD9CE] hover:border-[#C9C1B3]'
-                }`}
-              >
-                <span className="font-mono mr-1.5">{String(s.num).padStart(2, '0')}</span>
-                {s.short}
-              </button>
-            );
-          })}
+      {/* Linear Progress Meter */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between text-xs text-[#5A5349] tabular-nums">
+          <span>Step {step} of {STEPS.length}</span>
+          <span className="font-mono text-[#0B2B1E] font-medium">{progressPct}% complete</span>
         </div>
-      </nav>
+        <div className="h-1.5 w-full bg-[#E8E0D1] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#0B2B1E] to-[#B08A42] transition-all duration-300 ease-out"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Mobile-friendly 7-step progress rail */}
+        <nav aria-label="Application steps" className="overflow-x-auto pb-1 pt-1">
+          <div className="flex items-center gap-2 min-w-max">
+            {STEPS.map((s) => {
+              const active = s.num === step;
+              const completed = s.num < step;
+              return (
+                <button
+                  key={s.num}
+                  type="button"
+                  onClick={() => {
+                    if (s.num <= step || validateCurrentStep(step)) {
+                      setStep(s.num);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className={`px-3 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#0B2B1E] text-[#FAF7F1] border-[#0B2B1E]'
+                      : completed
+                        ? 'bg-[#E9F0EC] text-[#12402C] border-[#B7CEC0]'
+                        : 'bg-white text-[#5A5349] border-[#DDD5C7] hover:border-[#B08A42]'
+                  }`}
+                >
+                  <span className="font-mono mr-1.5 tabular-nums">{String(s.num).padStart(2, '0')}</span>
+                  {s.short}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
       {/* Main Step Card */}
-      <div className="bg-white border border-[#DFD9CE] p-6 md:p-9 space-y-6">
+      <div className="bg-white border border-[#DDD5C7] rounded-md p-6 md:p-9 space-y-6 shadow-[0_14px_38px_-26px_rgba(11,43,30,0.16)]">
         {/* STEP 1 — PERSONAL */}
         {step === 1 && (
           <div className="space-y-5">
@@ -552,7 +598,7 @@ export function ApplyPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[#DFD9CE]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[#DDD5C7]">
               <div>
                 <FieldLabel htmlFor="household_size" required>Household Size (including yourself)</FieldLabel>
                 <Input
@@ -656,9 +702,9 @@ export function ApplyPage() {
               </div>
             </div>
 
-            <div className="bg-[#FAF8F4] border border-[#DFD9CE] px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-[#5C564D]">Estimated Monthly Net Balance (Income minus Housing &amp; Expenses):</span>
-              <span className={`font-mono font-semibold tabular-nums ${netMonthly < 0 ? 'text-[#7D2626]' : 'text-[#14452F]'}`}>
+            <div className="bg-[#FAF7F1] border border-[#DDD5C7] px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-[#5A5349]">Estimated Monthly Net Balance (Income minus Housing &amp; Expenses):</span>
+              <span className={`font-mono font-semibold tabular-nums ${netMonthly < 0 ? 'text-[#7D2626]' : 'text-[#12402C]'}`}>
                 {formatCurrency(netMonthly)} / mo
               </span>
             </div>
@@ -691,7 +737,7 @@ export function ApplyPage() {
         {/* STEP 3 — REASON FOR APPLYING */}
         {step === 3 && (
           <div className="space-y-5">
-            <p className="text-sm text-[#5C564D] leading-relaxed">
+            <p className="text-sm text-[#5A5349] leading-relaxed">
               Take your time explaining your circumstances in plain, straightforward language. Reviewers
               value honesty and clarity over formal wording.
             </p>
@@ -734,10 +780,10 @@ export function ApplyPage() {
         {/* STEP 4 — FUNDING REQUEST */}
         {step === 4 && (
           <div className="space-y-6">
-            <div className="bg-[#FAF8F4] border border-[#DFD9CE] p-6 space-y-4">
+            <div className="bg-[#FAF7F1] border border-[#DDD5C7] p-6 space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <FieldLabel htmlFor="requested_amount" required>Requested Grant Amount ($10,000–$50,000)</FieldLabel>
-                <span className="font-mono text-2xl font-semibold text-[#14452F] tabular-nums">
+                <span className="font-mono text-2xl font-semibold text-[#12402C] tabular-nums">
                   {formatCurrency(funding.requested_amount)}
                 </span>
               </div>
@@ -748,10 +794,10 @@ export function ApplyPage() {
                 step={500}
                 value={funding.requested_amount}
                 onChange={(e) => setFunding({ ...funding, requested_amount: Number(e.target.value) })}
-                className="w-full accent-[#14452F] cursor-pointer"
+                className="w-full accent-[#12402C] cursor-pointer"
                 aria-label="Grant amount slider"
               />
-              <div className="flex items-center justify-between text-xs font-mono text-[#5C564D] tabular-nums">
+              <div className="flex items-center justify-between text-xs font-mono text-[#5A5349] tabular-nums">
                 <span>$10,000</span>
                 <Input
                   id="requested_amount"
@@ -793,9 +839,9 @@ export function ApplyPage() {
             </div>
 
             {/* Itemized Estimated Costs */}
-            <div className="space-y-3 pt-2 border-t border-[#DFD9CE]">
+            <div className="space-y-3 pt-2 border-t border-[#DDD5C7]">
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-medium text-[#1C1A17]">Estimated Cost Breakdown</p>
+                <p className="text-sm font-medium text-[#191714]">Estimated Cost Breakdown</p>
                 <Button type="button" variant="outline" size="sm" onClick={addCostItem}>
                   <Plus className="w-3.5 h-3.5" />
                   Add Cost Line
@@ -803,7 +849,7 @@ export function ApplyPage() {
               </div>
               <div className="space-y-3">
                 {funding.estimated_costs.map((item) => (
-                  <div key={item.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-[#FAF8F4] border border-[#DFD9CE] p-3">
+                  <div key={item.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start bg-[#FAF7F1] border border-[#DDD5C7] p-3">
                     <div className="sm:col-span-5">
                       <Input
                         placeholder="Expense description"
@@ -832,7 +878,7 @@ export function ApplyPage() {
                       <button
                         type="button"
                         onClick={() => removeCostItem(item.id)}
-                        className="p-2.5 text-[#5C564D] hover:text-[#7D2626] cursor-pointer"
+                        className="p-2.5 text-[#5A5349] hover:text-[#7D2626] cursor-pointer"
                         aria-label="Remove cost item"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -842,10 +888,10 @@ export function ApplyPage() {
                 ))}
               </div>
               <div className="flex flex-wrap items-center justify-between text-xs pt-1">
-                <span className="text-[#5C564D]">
+                <span className="text-[#5A5349]">
                   Itemized total should closely match your requested amount.
                 </span>
-                <span className={`font-mono font-semibold tabular-nums ${Math.abs(itemizedTotal - funding.requested_amount) > 500 ? 'text-[#8C6A2E]' : 'text-[#14452F]'}`}>
+                <span className={`font-mono font-semibold tabular-nums ${Math.abs(itemizedTotal - funding.requested_amount) > 500 ? 'text-[#916E2F]' : 'text-[#12402C]'}`}>
                   Itemized Total: {formatCurrency(itemizedTotal)}
                 </span>
               </div>
@@ -881,13 +927,13 @@ export function ApplyPage() {
         {/* STEP 5 — DOCUMENTS */}
         {step === 5 && (
           <div className="space-y-6">
-            <p className="text-sm text-[#5C564D] leading-relaxed">
+            <p className="text-sm text-[#5A5349] leading-relaxed">
               Supporting materials help program officers complete your review within 24 hours. Upload
               PDF, PNG, JPG, or WebP files (up to 5 MB each). If you are waiting on a document, you may
               continue now and upload it later from the Applicant Portal.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end bg-[#FAF8F4] border border-[#DFD9CE] p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end bg-[#FAF7F1] border border-[#DDD5C7] p-5">
               <div className="sm:col-span-6">
                 <FieldLabel htmlFor="doc_category">Document Category</FieldLabel>
                 <Select
@@ -901,7 +947,7 @@ export function ApplyPage() {
                 </Select>
               </div>
               <div className="sm:col-span-6">
-                <label className="flex items-center justify-center gap-2 min-h-[44px] px-5 bg-[#14452F] text-[#FAF8F4] hover:bg-[#0E3222] text-sm font-medium cursor-pointer transition-colors">
+                <label className="flex items-center justify-center gap-2 min-h-[44px] px-5 bg-[#12402C] text-[#FAF7F1] hover:bg-[#0B2B1E] text-sm font-medium cursor-pointer transition-colors">
                   <Upload className="w-4 h-4" />
                   <span>{uploading ? 'Uploading...' : 'Select File to Upload'}</span>
                   <input
@@ -916,18 +962,18 @@ export function ApplyPage() {
             </div>
 
             {documents.length === 0 ? (
-              <div className="border border-dashed border-[#C9C1B3] p-8 text-center text-sm text-[#5C564D]">
+              <div className="border border-dashed border-[#C5BBA9] p-8 text-center text-sm text-[#5A5349]">
                 No supporting documents uploaded yet. Optional uploads can also be added after submission.
               </div>
             ) : (
-              <div className="border-t border-[#DFD9CE] divide-y divide-[#DFD9CE]">
+              <div className="border-t border-[#DDD5C7] divide-y divide-[#DDD5C7]">
                 {documents.map((doc) => (
                   <div key={doc.id} className="py-3.5 flex items-center justify-between gap-4 text-sm">
                     <div className="flex items-center gap-3 min-w-0">
-                      <FileText className="w-4 h-4 text-[#14452F] shrink-0" />
+                      <FileText className="w-4 h-4 text-[#12402C] shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-medium text-[#1C1A17] truncate">{doc.file_name}</p>
-                        <p className="text-xs text-[#5C564D]">
+                        <p className="font-medium text-[#191714] truncate">{doc.file_name}</p>
+                        <p className="text-xs text-[#5A5349]">
                           {doc.category} · {formatBytes(doc.size_bytes)}
                         </p>
                       </div>
@@ -937,7 +983,7 @@ export function ApplyPage() {
                         href={doc.storage_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs font-medium text-[#14452F] hover:underline shrink-0"
+                        className="text-xs font-medium text-[#12402C] hover:underline shrink-0"
                       >
                         Preview
                       </a>
@@ -952,7 +998,7 @@ export function ApplyPage() {
         {/* STEP 6 — PAYMENT PREFERENCE */}
         {step === 6 && (
           <div className="space-y-6">
-            <p className="text-sm text-[#5C564D] leading-relaxed">
+            <p className="text-sm text-[#5A5349] leading-relaxed">
               Select how you would prefer to receive funds if approved. Full banking or mailing details
               are only collected securely inside the Applicant Portal after approval.
             </p>
@@ -963,13 +1009,13 @@ export function ApplyPage() {
                 onClick={() => setFunding({ ...funding, payment_preference: 'bank_transfer' })}
                 className={`text-left p-6 border transition-colors cursor-pointer ${
                   funding.payment_preference === 'bank_transfer'
-                    ? 'border-[#14452F] bg-[#EBF2EE]'
-                    : 'border-[#DFD9CE] bg-white hover:border-[#C9C1B3]'
+                    ? 'border-[#12402C] bg-[#E9F0EC]'
+                    : 'border-[#DDD5C7] bg-white hover:border-[#C5BBA9]'
                 }`}
               >
-                <Landmark className="w-5 h-5 text-[#14452F] mb-3" />
-                <p className="font-serif text-lg font-medium text-[#1C1A17]">Bank Transfer (ACH)</p>
-                <p className="text-xs text-[#5C564D] mt-1.5 leading-relaxed">
+                <Landmark className="w-5 h-5 text-[#12402C] mb-3" />
+                <p className="font-serif text-lg font-medium text-[#191714]">Bank Transfer (ACH)</p>
+                <p className="text-xs text-[#5A5349] mt-1.5 leading-relaxed">
                   Direct deposit into a U.S. checking or savings account. Typically settles within 2–3
                   business days after verification.
                 </p>
@@ -980,13 +1026,13 @@ export function ApplyPage() {
                 onClick={() => setFunding({ ...funding, payment_preference: 'physical_check' })}
                 className={`text-left p-6 border transition-colors cursor-pointer ${
                   funding.payment_preference === 'physical_check'
-                    ? 'border-[#14452F] bg-[#EBF2EE]'
-                    : 'border-[#DFD9CE] bg-white hover:border-[#C9C1B3]'
+                    ? 'border-[#12402C] bg-[#E9F0EC]'
+                    : 'border-[#DDD5C7] bg-white hover:border-[#C5BBA9]'
                 }`}
               >
-                <Mail className="w-5 h-5 text-[#14452F] mb-3" />
-                <p className="font-serif text-lg font-medium text-[#1C1A17]">Physical Check Delivery</p>
-                <p className="text-xs text-[#5C564D] mt-1.5 leading-relaxed">
+                <Mail className="w-5 h-5 text-[#12402C] mb-3" />
+                <p className="font-serif text-lg font-medium text-[#191714]">Physical Check Delivery</p>
+                <p className="text-xs text-[#5A5349] mt-1.5 leading-relaxed">
                   Official foundation check delivered via tracked USPS Priority Mail within 5–7 business
                   days after award confirmation.
                 </p>
@@ -1007,12 +1053,12 @@ export function ApplyPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <label className="flex items-center gap-2.5 text-sm text-[#1C1A17] cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm text-[#191714] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(funding.check_mailing_same_as_residential)}
                     onChange={(e) => setFunding({ ...funding, check_mailing_same_as_residential: e.target.checked })}
-                    className="w-4 h-4 accent-[#14452F]"
+                    className="w-4 h-4 accent-[#12402C]"
                   />
                   <span>Mail check to my residential address from Step 1</span>
                 </label>
@@ -1036,7 +1082,7 @@ export function ApplyPage() {
         {/* STEP 7 — REVIEW & SUBMIT */}
         {step === 7 && (
           <div className="space-y-6">
-            <div className="border-t border-[#DFD9CE] divide-y divide-[#DFD9CE] text-sm">
+            <div className="border-t border-[#DDD5C7] divide-y divide-[#DDD5C7] text-sm">
               {[
                 {
                   num: 1,
@@ -1074,13 +1120,13 @@ export function ApplyPage() {
               ].map((row) => (
                 <div key={row.num} className="py-4 flex items-start justify-between gap-6">
                   <div>
-                    <p className="font-medium text-[#1C1A17]">{row.num}. {row.title}</p>
-                    <p className="text-[#5C564D] mt-1 leading-relaxed">{row.content}</p>
+                    <p className="font-medium text-[#191714]">{row.num}. {row.title}</p>
+                    <p className="text-[#5A5349] mt-1 leading-relaxed">{row.content}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(row.num)}
-                    className="text-xs font-medium text-[#14452F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-xs font-medium text-[#12402C] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Edit
                   </button>
@@ -1088,8 +1134,8 @@ export function ApplyPage() {
               ))}
             </div>
 
-            <div className="bg-[#FAF8F4] border border-[#DFD9CE] p-5 space-y-3">
-              <label className="flex items-start gap-3 text-sm text-[#1C1A17] cursor-pointer">
+            <div className="bg-[#FAF7F1] border border-[#DDD5C7] p-5 space-y-3">
+              <label className="flex items-start gap-3 text-sm text-[#191714] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={certified}
@@ -1097,7 +1143,7 @@ export function ApplyPage() {
                     setCertified(e.target.checked);
                     if (e.target.checked) setErrors((prev) => ({ ...prev, certified: '' }));
                   }}
-                  className="mt-0.5 w-4 h-4 accent-[#14452F]"
+                  className="mt-0.5 w-4 h-4 accent-[#12402C]"
                 />
                 <span>
                   I certify that all information provided in this application is truthful, accurate, and
@@ -1105,8 +1151,8 @@ export function ApplyPage() {
                 </span>
               </label>
               <FieldError message={errors.certified} />
-              <div className="pt-2 flex items-center gap-2 text-xs text-[#5C564D]">
-                <ShieldCheck className="w-4 h-4 text-[#14452F] shrink-0" />
+              <div className="pt-2 flex items-center gap-2 text-xs text-[#5A5349]">
+                <ShieldCheck className="w-4 h-4 text-[#12402C] shrink-0" />
                 <span>Protected submission channel (Cloudflare Turnstile verification ready in production).</span>
               </div>
             </div>
@@ -1114,7 +1160,7 @@ export function ApplyPage() {
         )}
 
         {/* Navigation Footer */}
-        <div className="pt-6 border-t border-[#DFD9CE] flex flex-wrap items-center justify-between gap-4">
+        <div className="pt-6 border-t border-[#DDD5C7] flex flex-wrap items-center justify-between gap-4">
           <Button variant="outline" onClick={goBack} disabled={step === 1}>
             <ArrowLeft className="w-4 h-4" />
             Previous

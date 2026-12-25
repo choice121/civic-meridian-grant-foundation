@@ -186,26 +186,33 @@ export function ApplicantPortalPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4]">
+    <div className="min-h-screen bg-[#FAF7F1]">
       {/* Portal Contextual Header */}
-      <div className="bg-white border-b border-[#DFD9CE]">
-        <div className="max-w-[1160px] mx-auto px-5 md:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#0B2B1E] text-[#FAF7F1] border-b border-[#1A4D38]">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium tracking-wider text-[#8C6A2E] mb-1">Applicant Portal</p>
-            <h1 className="font-serif text-2xl md:text-3xl font-medium text-[#1C1A17]">
+            <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#D9BF84] mb-1">
+              Applicant Portal
+            </p>
+            <h1 className="font-serif text-2xl md:text-3xl font-medium">
               Welcome back, {currentUser.full_name.split(' ')[0]}.
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {isStaff && (
-              <Button variant="outline" size="sm" onClick={() => navigate('/admin')}>
+              <Button variant="gold" size="sm" onClick={() => navigate('/admin')}>
                 Open Admin Console
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={() => navigate('/')}>
+            <Button variant="outlineLight" size="sm" onClick={() => navigate('/')}>
               Public Site
             </Button>
-            <Button variant="ghost" size="sm" onClick={logout}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              className="text-[#CFE0D5] hover:text-white hover:bg-[#103A29]"
+            >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
             </Button>
@@ -213,45 +220,50 @@ export function ApplicantPortalPage() {
         </div>
 
         {/* Sub-navigation tabs */}
-        <div className="max-w-[1160px] mx-auto px-5 md:px-8 overflow-x-auto">
-          <nav className="flex items-center gap-6 min-w-max border-t border-[#DFD9CE]/60" aria-label="Portal sections">
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`py-3.5 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-                    active
-                      ? 'border-[#14452F] text-[#14452F] font-semibold'
-                      : 'border-transparent text-[#5C564D] hover:text-[#1C1A17]'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {tab.badge ? (
-                    <span className="font-mono text-[11px] px-1.5 py-0.5 bg-[#14452F] text-white tabular-nums">
-                      {tab.badge}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
+        <div className="bg-white text-[#191714] border-b border-[#DDD5C7]">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8 overflow-x-auto">
+            <nav className="flex items-center gap-6 min-w-max" aria-label="Portal sections">
+              {tabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`py-3.5 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                      active
+                        ? 'border-[#B08A42] text-[#0B2B1E] font-semibold'
+                        : 'border-transparent text-[#5A5349] hover:text-[#0B2B1E]'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {tab.badge ? (
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-sm bg-[#0B2B1E] text-[#D9BF84] tabular-nums">
+                        {tab.badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       </div>
 
-      <div className="max-w-[1160px] mx-auto px-5 md:px-8 py-10 space-y-8">
+      <div className="max-w-[1180px] mx-auto px-5 md:px-8 py-10 space-y-8">
         {!activeApp ? (
-          <div className="bg-white border border-[#DFD9CE] p-10 md:p-14 text-center space-y-4">
-            <h2 className="font-serif text-2xl font-medium text-[#1C1A17]">
+          <div className="bg-white border border-[#DDD5C7] rounded-md p-10 md:p-16 text-center space-y-4 shadow-[0_14px_38px_-26px_rgba(11,43,30,0.16)]">
+            <p className="font-mono text-xs tracking-[0.14em] uppercase text-[#916E2F]">
+              $10,000–$50,000 Direct Cash Grant
+            </p>
+            <h2 className="font-serif text-2xl md:text-3xl font-medium text-[#191714]">
               You have not started a grant application yet.
             </h2>
-            <p className="text-sm text-[#5C564D] max-w-md mx-auto leading-relaxed">
-              Apply for $10,000 to $50,000 in direct cash assistance. Your progress saves automatically
+            <p className="text-sm md:text-base text-[#5A5349] max-w-md mx-auto leading-relaxed">
+              Apply for direct, non-repayable cash assistance. Your progress saves automatically
               at every step.
             </p>
-            <Button size="lg" onClick={() => navigate('/apply')} className="mt-2">
+            <Button size="lg" onClick={() => navigate('/apply')} className="mt-3">
               Start Application
               <ArrowRight className="w-4 h-4" />
             </Button>
@@ -259,29 +271,29 @@ export function ApplicantPortalPage() {
         ) : (
           <>
             {/* Summary Strip */}
-            <div className="bg-white border border-[#DFD9CE] p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="bg-white border border-[#DDD5C7] rounded-md p-6 md:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 shadow-[0_12px_32px_-24px_rgba(11,43,30,0.16)]">
               <div>
-                <p className="text-xs text-[#5C564D]">Reference Number</p>
-                <p className="font-mono text-base font-semibold text-[#1C1A17] mt-1 tabular-nums">
+                <p className="text-xs text-[#5A5349]">Reference Number</p>
+                <p className="font-mono text-base font-semibold text-[#191714] mt-1 tabular-nums">
                   {activeApp.reference_number}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#5C564D]">Current Status</p>
+                <p className="text-xs text-[#5A5349]">Current Status</p>
                 <div className="mt-1.5">
                   <StatusText status={activeApp.status} className="text-sm" />
                 </div>
               </div>
               <div>
-                <p className="text-xs text-[#5C564D]">
+                <p className="text-xs text-[#5A5349]">
                   {activeApp.award ? 'Approved Award' : 'Requested Amount'}
                 </p>
-                <p className="font-mono text-base font-semibold text-[#14452F] mt-1 tabular-nums">
+                <p className="font-mono text-lg font-semibold text-[#0B2B1E] mt-1 tabular-nums">
                   {formatCurrency(activeApp.award?.approved_amount ?? activeApp.funding_request.requested_amount)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#5C564D]">
+                <p className="text-xs text-[#5A5349]">
                   {activeApp.status === 'Draft' ? 'Action' : 'Target Review Update'}
                 </p>
                 {activeApp.status === 'Draft' ? (
@@ -289,7 +301,7 @@ export function ApplicantPortalPage() {
                     Resume Draft
                   </Button>
                 ) : (
-                  <p className="text-sm text-[#1C1A17] mt-1 tabular-nums">
+                  <p className="text-sm text-[#191714] mt-1 tabular-nums">
                     {activeApp.decision_at
                       ? `Decided ${formatDate(activeApp.decision_at)}`
                       : formatDateTime(activeApp.sla_due_at)}
@@ -307,7 +319,7 @@ export function ApplicantPortalPage() {
                     <p className="text-xs font-semibold text-[#7D2626] mb-0.5">
                       Action Required · Requested by {openInfoRequest.requested_by_name}
                     </p>
-                    <h3 className="font-serif text-xl font-medium text-[#1C1A17]">
+                    <h3 className="font-serif text-xl font-medium text-[#191714]">
                       {openInfoRequest.title}
                     </h3>
                     <p className="text-sm text-[#3A2824] mt-1.5 leading-relaxed">
@@ -330,7 +342,7 @@ export function ApplicantPortalPage() {
                     <Button type="submit" size="sm" disabled={replyBusy || !replyText.trim()}>
                       {replyBusy ? 'Submitting...' : 'Send Response'}
                     </Button>
-                    <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#C9C1B3] bg-white text-[#1C1A17] hover:bg-[#FAF8F4] cursor-pointer min-h-[36px]">
+                    <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#C5BBA9] bg-white text-[#191714] hover:bg-[#FAF7F1] cursor-pointer min-h-[36px]">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploading ? 'Uploading...' : 'Attach Requested File'}</span>
                       <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handleUpload} className="sr-only" />
@@ -342,11 +354,11 @@ export function ApplicantPortalPage() {
 
             {/* Approval Callout */}
             {activeApp.status === 'Approved' && activeApp.award && !activeApp.award.accepted_at && activeTab !== 'award' && (
-              <div className="bg-[#EBF2EE] border border-[#BCD1C4] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-[#E9F0EC] border border-[#B7CEC0] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-[#14452F] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-[#12402C] shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-serif text-xl font-medium text-[#1C1A17]">
+                    <h3 className="font-serif text-xl font-medium text-[#191714]">
                       Your grant of {formatCurrency(activeApp.award.approved_amount)} has been approved.
                     </h3>
                     <p className="text-sm text-[#3A4F43] mt-1">
@@ -365,8 +377,8 @@ export function ApplicantPortalPage() {
             {activeTab === 'overview' && (
               <div className="space-y-8">
                 {/* Horizontal Milestone Stepper */}
-                <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 overflow-x-auto">
-                  <p className="text-xs font-medium tracking-wider text-[#8C6A2E] mb-4">Application Progress</p>
+                <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 overflow-x-auto">
+                  <p className="text-xs font-medium tracking-wider text-[#916E2F] mb-4">Application Progress</p>
                   <div className="grid grid-cols-7 gap-2 min-w-[680px]">
                     {LIFECYCLE_MILESTONES.map((label, idx) => {
                       const currentIdx = statusMeta?.stepIndex ?? 0;
@@ -379,13 +391,13 @@ export function ApplicantPortalPage() {
                               activeApp.status === 'Not Approved' && idx === 4
                                 ? 'bg-[#7D2626]'
                                 : done || current
-                                  ? 'bg-[#14452F]'
-                                  : 'bg-[#DFD9CE]'
+                                  ? 'bg-[#12402C]'
+                                  : 'bg-[#DDD5C7]'
                             }`}
                           />
                           <p
                             className={`text-xs ${
-                              current ? 'font-semibold text-[#14452F]' : done ? 'text-[#1C1A17]' : 'text-[#8B8378]'
+                              current ? 'font-semibold text-[#12402C]' : done ? 'text-[#191714]' : 'text-[#8B8378]'
                             }`}
                           >
                             {label}
@@ -397,17 +409,17 @@ export function ApplicantPortalPage() {
                 </div>
 
                 {/* Vertical History Feed */}
-                <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 space-y-5">
-                  <h2 className="font-serif text-xl font-medium text-[#1C1A17]">Review Timeline &amp; Updates</h2>
-                  <div className="border-t border-[#DFD9CE] divide-y divide-[#DFD9CE]">
+                <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 space-y-5">
+                  <h2 className="font-serif text-xl font-medium text-[#191714]">Review Timeline &amp; Updates</h2>
+                  <div className="border-t border-[#DDD5C7] divide-y divide-[#DDD5C7]">
                     {[...activeApp.status_history].reverse().map((ev) => (
                       <div key={ev.id} className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 text-sm">
-                        <div className="sm:col-span-3 font-mono text-xs text-[#5C564D] tabular-nums pt-0.5">
+                        <div className="sm:col-span-3 font-mono text-xs text-[#5A5349] tabular-nums pt-0.5">
                           {formatDateTime(ev.created_at)}
                         </div>
                         <div className="sm:col-span-9 space-y-1">
                           <StatusText status={ev.to_status} />
-                          <p className="text-[#1C1A17] leading-relaxed">{ev.public_note}</p>
+                          <p className="text-[#191714] leading-relaxed">{ev.public_note}</p>
                         </div>
                       </div>
                     ))}
@@ -418,29 +430,29 @@ export function ApplicantPortalPage() {
 
             {/* TAB 2: APPLICATION DETAILS */}
             {activeTab === 'details' && (
-              <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 space-y-8 text-sm">
+              <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 space-y-8 text-sm">
                 <div>
-                  <h2 className="font-serif text-xl font-medium text-[#1C1A17] mb-4">Personal &amp; Household Information</h2>
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 border-t border-[#DFD9CE] pt-4">
-                    <div><dt className="text-xs text-[#5C564D]">Full Name</dt><dd className="text-[#1C1A17] font-medium mt-0.5">{activeApp.details.first_name} {activeApp.details.last_name}</dd></div>
-                    <div><dt className="text-xs text-[#5C564D]">Email</dt><dd className="text-[#1C1A17] mt-0.5">{activeApp.details.email}</dd></div>
-                    <div><dt className="text-xs text-[#5C564D]">Phone</dt><dd className="text-[#1C1A17] mt-0.5 tabular-nums">{activeApp.details.mobile_number}</dd></div>
-                    <div><dt className="text-xs text-[#5C564D]">Address</dt><dd className="text-[#1C1A17] mt-0.5">{activeApp.details.street_address}, {activeApp.details.city}, {activeApp.details.state} {activeApp.details.zip_code}</dd></div>
-                    <div><dt className="text-xs text-[#5C564D]">Employment</dt><dd className="text-[#1C1A17] mt-0.5">{activeApp.details.employment_status}</dd></div>
-                    <div><dt className="text-xs text-[#5C564D]">Monthly Household Income</dt><dd className="font-mono text-[#1C1A17] mt-0.5 tabular-nums">{formatCurrency(activeApp.details.monthly_household_income)}</dd></div>
+                  <h2 className="font-serif text-xl font-medium text-[#191714] mb-4">Personal &amp; Household Information</h2>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 border-t border-[#DDD5C7] pt-4">
+                    <div><dt className="text-xs text-[#5A5349]">Full Name</dt><dd className="text-[#191714] font-medium mt-0.5">{activeApp.details.first_name} {activeApp.details.last_name}</dd></div>
+                    <div><dt className="text-xs text-[#5A5349]">Email</dt><dd className="text-[#191714] mt-0.5">{activeApp.details.email}</dd></div>
+                    <div><dt className="text-xs text-[#5A5349]">Phone</dt><dd className="text-[#191714] mt-0.5 tabular-nums">{activeApp.details.mobile_number}</dd></div>
+                    <div><dt className="text-xs text-[#5A5349]">Address</dt><dd className="text-[#191714] mt-0.5">{activeApp.details.street_address}, {activeApp.details.city}, {activeApp.details.state} {activeApp.details.zip_code}</dd></div>
+                    <div><dt className="text-xs text-[#5A5349]">Employment</dt><dd className="text-[#191714] mt-0.5">{activeApp.details.employment_status}</dd></div>
+                    <div><dt className="text-xs text-[#5A5349]">Monthly Household Income</dt><dd className="font-mono text-[#191714] mt-0.5 tabular-nums">{formatCurrency(activeApp.details.monthly_household_income)}</dd></div>
                   </dl>
                 </div>
 
-                <div className="pt-6 border-t border-[#DFD9CE] space-y-4">
-                  <h2 className="font-serif text-xl font-medium text-[#1C1A17]">Funding Request &amp; Narrative</h2>
+                <div className="pt-6 border-t border-[#DDD5C7] space-y-4">
+                  <h2 className="font-serif text-xl font-medium text-[#191714]">Funding Request &amp; Narrative</h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-[#5C564D]">Primary Category</p>
-                      <p className="text-[#1C1A17] font-medium mt-0.5">{activeApp.funding_request.primary_category}</p>
+                      <p className="text-xs text-[#5A5349]">Primary Category</p>
+                      <p className="text-[#191714] font-medium mt-0.5">{activeApp.funding_request.primary_category}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#5C564D]">Requested Payment Method</p>
-                      <p className="text-[#1C1A17] font-medium mt-0.5">
+                      <p className="text-xs text-[#5A5349]">Requested Payment Method</p>
+                      <p className="text-[#191714] font-medium mt-0.5">
                         {activeApp.funding_request.payment_preference === 'bank_transfer'
                           ? 'Bank Transfer (ACH)'
                           : 'Physical Check Delivery'}
@@ -448,24 +460,24 @@ export function ApplicantPortalPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs text-[#5C564D]">Reason for Applying</p>
-                    <p className="text-[#1C1A17] mt-1 leading-relaxed">{activeApp.details.reason_for_applying}</p>
+                    <p className="text-xs text-[#5A5349]">Reason for Applying</p>
+                    <p className="text-[#191714] mt-1 leading-relaxed">{activeApp.details.reason_for_applying}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#5C564D]">Intended Use of Funds</p>
-                    <p className="text-[#1C1A17] mt-1 leading-relaxed">{activeApp.funding_request.intended_use}</p>
+                    <p className="text-xs text-[#5A5349]">Intended Use of Funds</p>
+                    <p className="text-[#191714] mt-1 leading-relaxed">{activeApp.funding_request.intended_use}</p>
                   </div>
 
                   {activeApp.funding_request.estimated_costs.length > 0 && (
                     <div className="pt-3">
-                      <p className="text-xs font-medium text-[#5C564D] mb-2">Estimated Cost Breakdown</p>
-                      <table className="w-full text-sm border-t border-[#DFD9CE]">
-                        <tbody className="divide-y divide-[#DFD9CE]">
+                      <p className="text-xs font-medium text-[#5A5349] mb-2">Estimated Cost Breakdown</p>
+                      <table className="w-full text-sm border-t border-[#DDD5C7]">
+                        <tbody className="divide-y divide-[#DDD5C7]">
                           {activeApp.funding_request.estimated_costs.map((c) => (
                             <tr key={c.id}>
-                              <td className="py-2.5 text-[#1C1A17]">{c.label}</td>
-                              <td className="py-2.5 text-[#5C564D] hidden sm:table-cell">{c.notes}</td>
-                              <td className="py-2.5 text-right font-mono tabular-nums text-[#1C1A17]">{formatCurrency(c.amount)}</td>
+                              <td className="py-2.5 text-[#191714]">{c.label}</td>
+                              <td className="py-2.5 text-[#5A5349] hidden sm:table-cell">{c.notes}</td>
+                              <td className="py-2.5 text-right font-mono tabular-nums text-[#191714]">{formatCurrency(c.amount)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -478,11 +490,11 @@ export function ApplicantPortalPage() {
 
             {/* TAB 3: DOCUMENTS */}
             {activeTab === 'documents' && (
-              <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DFD9CE]">
+              <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DDD5C7]">
                   <div>
-                    <h2 className="font-serif text-xl font-medium text-[#1C1A17]">Supporting Documents</h2>
-                    <p className="text-sm text-[#5C564D] mt-1">PDF, PNG, JPG, or WebP files up to 5 MB each.</p>
+                    <h2 className="font-serif text-xl font-medium text-[#191714]">Supporting Documents</h2>
+                    <p className="text-sm text-[#5A5349] mt-1">PDF, PNG, JPG, or WebP files up to 5 MB each.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <Select
@@ -494,7 +506,7 @@ export function ApplicantPortalPage() {
                         <option key={c} value={c}>{c}</option>
                       ))}
                     </Select>
-                    <label className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 bg-[#14452F] text-white text-sm font-medium cursor-pointer hover:bg-[#0E3222]">
+                    <label className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 bg-[#12402C] text-white text-sm font-medium cursor-pointer hover:bg-[#0B2B1E]">
                       <Upload className="w-4 h-4" />
                       <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                       <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handleUpload} className="sr-only" />
@@ -503,29 +515,29 @@ export function ApplicantPortalPage() {
                 </div>
 
                 {activeApp.documents.length === 0 ? (
-                  <p className="text-sm text-[#5C564D] py-6 text-center">No supporting documents uploaded yet.</p>
+                  <p className="text-sm text-[#5A5349] py-6 text-center">No supporting documents uploaded yet.</p>
                 ) : (
-                  <div className="divide-y divide-[#DFD9CE]">
+                  <div className="divide-y divide-[#DDD5C7]">
                     {activeApp.documents.map((doc) => (
                       <div key={doc.id} className="py-4 flex flex-wrap items-center justify-between gap-4 text-sm">
                         <div className="flex items-center gap-3">
-                          <FileText className="w-4 h-4 text-[#14452F] shrink-0" />
+                          <FileText className="w-4 h-4 text-[#12402C] shrink-0" />
                           <div>
-                            <p className="font-medium text-[#1C1A17]">{doc.file_name}</p>
-                            <p className="text-xs text-[#5C564D]">
+                            <p className="font-medium text-[#191714]">{doc.file_name}</p>
+                            <p className="text-xs text-[#5A5349]">
                               {doc.category} · {formatBytes(doc.size_bytes)} · Uploaded {formatDate(doc.uploaded_at)}
                             </p>
                             {doc.review_note && (
-                              <p className="text-xs text-[#8C6A2E] mt-0.5">Reviewer note: {doc.review_note}</p>
+                              <p className="text-xs text-[#916E2F] mt-0.5">Reviewer note: {doc.review_note}</p>
                             )}
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
-                          <span className={`text-xs font-medium ${doc.review_status === 'Verified' ? 'text-[#14452F]' : doc.review_status === 'Needs Re-upload' ? 'text-[#7D2626]' : 'text-[#5C564D]'}`}>
+                          <span className={`text-xs font-medium ${doc.review_status === 'Verified' ? 'text-[#12402C]' : doc.review_status === 'Needs Re-upload' ? 'text-[#7D2626]' : 'text-[#5A5349]'}`}>
                             {doc.review_status}
                           </span>
                           {doc.storage_url && (
-                            <a href={doc.storage_url} target="_blank" rel="noreferrer" className="text-xs font-medium text-[#14452F] hover:underline">
+                            <a href={doc.storage_url} target="_blank" rel="noreferrer" className="text-xs font-medium text-[#12402C] hover:underline">
                               Preview
                             </a>
                           )}
@@ -539,29 +551,29 @@ export function ApplicantPortalPage() {
 
             {/* TAB 4: AWARD & PAYMENT */}
             {activeTab === 'award' && (
-              <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 space-y-6">
+              <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 space-y-6">
                 {!activeApp.award ? (
                   <div className="py-10 text-center space-y-3">
-                    <Clock className="w-8 h-8 text-[#8C6A2E] mx-auto" />
-                    <h2 className="font-serif text-xl font-medium text-[#1C1A17]">No award issued yet</h2>
-                    <p className="text-sm text-[#5C564D] max-w-md mx-auto leading-relaxed">
+                    <Clock className="w-8 h-8 text-[#916E2F] mx-auto" />
+                    <h2 className="font-serif text-xl font-medium text-[#191714]">No award issued yet</h2>
+                    <p className="text-sm text-[#5A5349] max-w-md mx-auto leading-relaxed">
                       Once your application completes review and is approved, your grant amount,
                       electronic award agreement, and payment details form will appear here.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="bg-[#EBF2EE] border border-[#BCD1C4] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="bg-[#E9F0EC] border border-[#B7CEC0] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <p className="text-xs font-medium text-[#14452F] mb-1">Approved Grant Award</p>
-                        <p className="font-mono text-3xl font-semibold text-[#14452F] tabular-nums">
+                        <p className="text-xs font-medium text-[#12402C] mb-1">Approved Grant Award</p>
+                        <p className="font-mono text-3xl font-semibold text-[#12402C] tabular-nums">
                           {formatCurrency(activeApp.award.approved_amount)}
                         </p>
                         <p className="text-sm text-[#3A4F43] mt-2 max-w-xl leading-relaxed">
                           {activeApp.award.award_terms_summary}
                         </p>
                       </div>
-                      <div className="text-xs text-[#14452F] shrink-0">
+                      <div className="text-xs text-[#12402C] shrink-0">
                         <p>Approved {formatDate(activeApp.award.approved_at)}</p>
                         <p className="mt-1 font-semibold">Status: {activeApp.award.status}</p>
                       </div>
@@ -573,20 +585,20 @@ export function ApplicantPortalPage() {
                           <button
                             type="button"
                             onClick={() => setPayMethod('bank_transfer')}
-                            className={`text-left p-5 border cursor-pointer ${payMethod === 'bank_transfer' ? 'border-[#14452F] bg-[#EBF2EE]' : 'border-[#DFD9CE]'}`}
+                            className={`text-left p-5 border cursor-pointer ${payMethod === 'bank_transfer' ? 'border-[#12402C] bg-[#E9F0EC]' : 'border-[#DDD5C7]'}`}
                           >
-                            <Landmark className="w-5 h-5 text-[#14452F] mb-2" />
+                            <Landmark className="w-5 h-5 text-[#12402C] mb-2" />
                             <p className="font-serif text-lg font-medium">Bank Transfer (ACH)</p>
-                            <p className="text-xs text-[#5C564D] mt-1">2–3 business days after verification</p>
+                            <p className="text-xs text-[#5A5349] mt-1">2–3 business days after verification</p>
                           </button>
                           <button
                             type="button"
                             onClick={() => setPayMethod('physical_check')}
-                            className={`text-left p-5 border cursor-pointer ${payMethod === 'physical_check' ? 'border-[#14452F] bg-[#EBF2EE]' : 'border-[#DFD9CE]'}`}
+                            className={`text-left p-5 border cursor-pointer ${payMethod === 'physical_check' ? 'border-[#12402C] bg-[#E9F0EC]' : 'border-[#DDD5C7]'}`}
                           >
-                            <Mail className="w-5 h-5 text-[#14452F] mb-2" />
+                            <Mail className="w-5 h-5 text-[#12402C] mb-2" />
                             <p className="font-serif text-lg font-medium">Physical Check Delivery</p>
-                            <p className="text-xs text-[#5C564D] mt-1">5–7 business days via tracked USPS</p>
+                            <p className="text-xs text-[#5A5349] mt-1">5–7 business days via tracked USPS</p>
                           </button>
                         </div>
 
@@ -625,7 +637,7 @@ export function ApplicantPortalPage() {
                           </div>
                         )}
 
-                        <div className="border-t border-[#DFD9CE] pt-5 space-y-3">
+                        <div className="border-t border-[#DDD5C7] pt-5 space-y-3">
                           <FieldLabel htmlFor="signature" required hint="Typing your legal full name serves as your electronic signature accepting the grant award agreement.">
                             Electronic Award Acceptance Signature
                           </FieldLabel>
@@ -637,25 +649,25 @@ export function ApplicantPortalPage() {
                         </Button>
                       </form>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[#DFD9CE] pt-6 text-sm">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[#DDD5C7] pt-6 text-sm">
                         <div>
-                          <p className="text-xs text-[#5C564D]">Accepted By</p>
-                          <p className="font-serif text-base text-[#1C1A17] mt-1">{activeApp.award.acceptance_signature}</p>
-                          <p className="text-xs text-[#5C564D] mt-0.5">{formatDateTime(activeApp.award.accepted_at)}</p>
+                          <p className="text-xs text-[#5A5349]">Accepted By</p>
+                          <p className="font-serif text-base text-[#191714] mt-1">{activeApp.award.acceptance_signature}</p>
+                          <p className="text-xs text-[#5A5349] mt-0.5">{formatDateTime(activeApp.award.accepted_at)}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-[#5C564D]">Confirmed Payment Destination</p>
-                          <p className="font-medium text-[#1C1A17] mt-1">{activeApp.award.payment_destination_label}</p>
+                          <p className="text-xs text-[#5A5349]">Confirmed Payment Destination</p>
+                          <p className="font-medium text-[#191714] mt-1">{activeApp.award.payment_destination_label}</p>
                         </div>
                         {activeApp.disbursement && (
                           <>
                             <div>
-                              <p className="text-xs text-[#5C564D]">Disbursement Status</p>
-                              <p className="font-semibold text-[#14452F] mt-1">{activeApp.disbursement.status}</p>
+                              <p className="text-xs text-[#5A5349]">Disbursement Status</p>
+                              <p className="font-semibold text-[#12402C] mt-1">{activeApp.disbursement.status}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-[#5C564D]">Tracking / Transfer Reference</p>
-                              <p className="font-mono text-[#1C1A17] mt-1 tabular-nums">
+                              <p className="text-xs text-[#5A5349]">Tracking / Transfer Reference</p>
+                              <p className="font-mono text-[#191714] mt-1 tabular-nums">
                                 {activeApp.disbursement.tracking_reference || 'Assigned once initiated'}
                               </p>
                             </div>
@@ -670,19 +682,19 @@ export function ApplicantPortalPage() {
 
             {/* TAB 5: NOTIFICATIONS */}
             {activeTab === 'notifications' && (
-              <div className="bg-white border border-[#DFD9CE] p-6 md:p-8 space-y-4">
-                <h2 className="font-serif text-xl font-medium text-[#1C1A17]">Notifications</h2>
+              <div className="bg-white border border-[#DDD5C7] p-6 md:p-8 space-y-4">
+                <h2 className="font-serif text-xl font-medium text-[#191714]">Notifications</h2>
                 {userNotifications.length === 0 ? (
-                  <p className="text-sm text-[#5C564D] py-6">No notifications yet.</p>
+                  <p className="text-sm text-[#5A5349] py-6">No notifications yet.</p>
                 ) : (
-                  <div className="divide-y divide-[#DFD9CE] border-t border-[#DFD9CE]">
+                  <div className="divide-y divide-[#DDD5C7] border-t border-[#DDD5C7]">
                     {userNotifications.map((n) => (
                       <div key={n.id} className="py-4 flex items-start justify-between gap-4">
                         <div className="flex items-start gap-3">
-                          <Bell className={`w-4 h-4 mt-1 shrink-0 ${n.read_at ? 'text-[#8B8378]' : 'text-[#14452F]'}`} />
+                          <Bell className={`w-4 h-4 mt-1 shrink-0 ${n.read_at ? 'text-[#8B8378]' : 'text-[#12402C]'}`} />
                           <div>
-                            <p className={`text-sm ${n.read_at ? 'text-[#1C1A17]' : 'font-semibold text-[#1C1A17]'}`}>{n.title}</p>
-                            <p className="text-sm text-[#5C564D] mt-0.5 leading-relaxed">{n.message}</p>
+                            <p className={`text-sm ${n.read_at ? 'text-[#191714]' : 'font-semibold text-[#191714]'}`}>{n.title}</p>
+                            <p className="text-sm text-[#5A5349] mt-0.5 leading-relaxed">{n.message}</p>
                             <p className="text-xs text-[#8B8378] mt-1 font-mono">{formatDateTime(n.created_at)}</p>
                           </div>
                         </div>
@@ -693,7 +705,7 @@ export function ApplicantPortalPage() {
                               await grantApi.markNotificationRead(n.id);
                               await refreshSnapshot();
                             }}
-                            className="text-xs font-medium text-[#14452F] hover:underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-[#12402C] hover:underline shrink-0 cursor-pointer"
                           >
                             Mark read
                           </button>
@@ -707,14 +719,14 @@ export function ApplicantPortalPage() {
 
             {/* TAB 6: ACCOUNT SETTINGS */}
             {activeTab === 'settings' && (
-              <form onSubmit={handleSaveProfile} className="bg-white border border-[#DFD9CE] p-6 md:p-8 max-w-xl space-y-5">
-                <div className="flex items-center gap-2.5 pb-4 border-b border-[#DFD9CE]">
-                  <User className="w-5 h-5 text-[#14452F]" />
-                  <h2 className="font-serif text-xl font-medium text-[#1C1A17]">Profile &amp; Account Settings</h2>
+              <form onSubmit={handleSaveProfile} className="bg-white border border-[#DDD5C7] p-6 md:p-8 max-w-xl space-y-5">
+                <div className="flex items-center gap-2.5 pb-4 border-b border-[#DDD5C7]">
+                  <User className="w-5 h-5 text-[#12402C]" />
+                  <h2 className="font-serif text-xl font-medium text-[#191714]">Profile &amp; Account Settings</h2>
                 </div>
                 <div>
                   <FieldLabel htmlFor="prof-email">Email Address</FieldLabel>
-                  <Input id="prof-email" value={currentUser.email} disabled className="bg-[#FAF8F4] text-[#5C564D]" />
+                  <Input id="prof-email" value={currentUser.email} disabled className="bg-[#FAF7F1] text-[#5A5349]" />
                 </div>
                 <div>
                   <FieldLabel htmlFor="prof-name">Legal Full Name</FieldLabel>

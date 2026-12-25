@@ -66,38 +66,41 @@ export function AuthPanel({
       );
 
   return (
-    <div className="max-w-lg mx-auto bg-white border border-[#DFD9CE] p-7 md:p-9 space-y-6">
-      <div>
-        <p className="text-xs font-medium tracking-wider text-[#8C6A2E] mb-1.5">Civic Meridian Portal</p>
-        <h2 className="font-serif text-2xl md:text-3xl font-medium text-[#1C1A17]">{title}</h2>
-        <p className="mt-2 text-sm text-[#5C564D] leading-relaxed">{subtitle}</p>
+    <div className="max-w-lg mx-auto bg-white border border-[#DDD5C7] rounded-md overflow-hidden shadow-[0_18px_48px_-26px_rgba(11,43,30,0.2)]">
+      <div className="bg-[#0B2B1E] text-[#FAF7F1] px-7 md:px-9 py-7">
+        <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#D9BF84] mb-1.5">
+          Civic Meridian Portal
+        </p>
+        <h2 className="font-serif text-2xl md:text-3xl font-medium">{title}</h2>
+        <p className="mt-2 text-sm text-[#CFE0D5] leading-relaxed">{subtitle}</p>
       </div>
 
-      {/* Mode segmented switch */}
-      {mode !== 'forgot' && (
-        <div className="grid grid-cols-2 p-1 bg-[#F0ECE3] border border-[#DFD9CE]">
-          <button
-            type="button"
-            onClick={() => { setMode('register'); setFormError(null); }}
-            className={`py-2 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              mode === 'register' ? 'bg-white text-[#14452F] shadow-sm' : 'text-[#5C564D]'
-            }`}
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            Create Account
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('login'); setFormError(null); }}
-            className={`py-2 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              mode === 'login' ? 'bg-white text-[#14452F] shadow-sm' : 'text-[#5C564D]'
-            }`}
-          >
-            <Lock className="w-3.5 h-3.5" />
-            Sign In
-          </button>
-        </div>
-      )}
+      <div className="p-7 md:p-9 space-y-6">
+        {/* Mode segmented switch */}
+        {mode !== 'forgot' && (
+          <div className="grid grid-cols-2 p-1 bg-[#EFE9DC] rounded-sm border border-[#DDD5C7]">
+            <button
+              type="button"
+              onClick={() => { setMode('register'); setFormError(null); }}
+              className={`py-2.5 text-xs font-medium rounded-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                mode === 'register' ? 'bg-white text-[#0B2B1E] shadow-xs' : 'text-[#5A5349]'
+              }`}
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              Create Account
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setFormError(null); }}
+              className={`py-2.5 text-xs font-medium rounded-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                mode === 'login' ? 'bg-white text-[#0B2B1E] shadow-xs' : 'text-[#5A5349]'
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              Sign In
+            </button>
+          </div>
+        )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {mode === 'register' && (
@@ -183,7 +186,7 @@ export function AuthPanel({
             <button
               type="button"
               onClick={() => { setMode('forgot'); setFormError(null); }}
-              className="text-xs text-[#5C564D] hover:text-[#14452F] underline cursor-pointer inline-flex items-center gap-1"
+              className="text-xs text-[#5A5349] hover:text-[#12402C] underline cursor-pointer inline-flex items-center gap-1"
             >
               <KeyRound className="w-3 h-3" />
               Forgot your password?
@@ -192,7 +195,7 @@ export function AuthPanel({
             <button
               type="button"
               onClick={() => { setMode('login'); setFormError(null); }}
-              className="text-xs text-[#14452F] underline cursor-pointer"
+              className="text-xs text-[#12402C] underline cursor-pointer"
             >
               Back to Sign In
             </button>
@@ -201,8 +204,8 @@ export function AuthPanel({
       </form>
 
       {quickAccounts.length > 0 && (
-        <div className="pt-5 border-t border-[#DFD9CE] space-y-2.5">
-          <p className="text-xs font-medium text-[#5C564D]">
+        <div className="pt-5 border-t border-[#DDD5C7] space-y-2.5">
+          <p className="text-xs font-medium text-[#5A5349]">
             {allowStaffShortcut ? 'Authorized staff profiles (quick access):' : 'Preview an existing applicant file:'}
           </p>
           <div className="space-y-2">
@@ -214,13 +217,13 @@ export function AuthPanel({
                   loginAs(acct);
                   onSuccess?.();
                 }}
-                className="w-full text-left px-3.5 py-2.5 border border-[#DFD9CE] hover:border-[#14452F] hover:bg-[#FAF8F4] transition-colors flex items-center justify-between text-xs cursor-pointer"
+                className="w-full text-left px-3.5 py-2.5 border border-[#DDD5C7] hover:border-[#12402C] hover:bg-[#FAF7F1] transition-colors flex items-center justify-between text-xs cursor-pointer"
               >
                 <div>
-                  <span className="font-medium text-[#1C1A17] block">{acct.full_name}</span>
-                  <span className="text-[#5C564D]">{acct.email}</span>
+                  <span className="font-medium text-[#191714] block">{acct.full_name}</span>
+                  <span className="text-[#5A5349]">{acct.email}</span>
                 </div>
-                <span className="text-[#14452F] font-medium capitalize">
+                <span className="text-[#12402C] font-medium capitalize">
                   {acct.role.replace('_', ' ')}
                 </span>
               </button>
@@ -228,6 +231,7 @@ export function AuthPanel({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

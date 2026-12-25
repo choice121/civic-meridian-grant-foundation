@@ -6,11 +6,11 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const EDITORIAL_IMAGES = {
-  heroHome: '/src/assets/images/hero_civic_home_1798172186107.jpg',
-  housingStability: '/src/assets/images/pillar_housing_stability_1798172185852.jpg',
-  smallBusiness: '/src/assets/images/pillar_small_business_1798172186908.jpg',
-  educationCareer: '/src/assets/images/pillar_education_career_1798172187454.jpg',
-  civicHall: '/src/assets/images/about_civic_hall_1798172187523.jpg',
+  heroHome: '/src/assets/images/hero_emerald_residence_1798174941957.jpg',
+  housingStability: '/src/assets/images/scenario_housing_sanctuary_1798174942700.jpg',
+  smallBusiness: '/src/assets/images/scenario_small_business_1798174943633.jpg',
+  educationCareer: '/src/assets/images/scenario_career_education_1798174943976.jpg',
+  civicHall: '/src/assets/images/about_meridian_atrium_1798174944210.jpg',
 } as const;
 
 export function formatCurrency(amount: number): string {

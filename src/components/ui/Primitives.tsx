@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -15,7 +15,7 @@ import { getStatusVisualMeta } from '../../lib/validation';
 import type { ApplicationStatus } from '../../types/grant';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'gold' | 'secondary' | 'outline' | 'outlineLight' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -30,15 +30,24 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
+        'inline-flex items-center justify-center gap-2 font-medium rounded-sm transition-all duration-150 ease-out active:scale-[0.985] whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer',
         size === 'sm' && 'px-3.5 py-2 text-xs min-h-[36px]',
         size === 'md' && 'px-5 py-2.5 text-sm min-h-[42px]',
-        size === 'lg' && 'px-7 py-3.5 text-sm min-h-[48px]',
-        variant === 'primary' && 'bg-[#14452F] text-[#FAF8F4] hover:bg-[#0E3222]',
-        variant === 'secondary' && 'bg-[#F0ECE3] text-[#1C1A17] hover:bg-[#E5DFD3]',
-        variant === 'outline' && 'border border-[#C9C1B3] text-[#1C1A17] bg-transparent hover:bg-[#F0ECE3]',
-        variant === 'ghost' && 'text-[#1C1A17] hover:bg-[#F0ECE3]',
-        variant === 'danger' && 'bg-[#7D2626] text-[#FAF8F4] hover:bg-[#621E1E]',
+        size === 'lg' && 'px-7 py-3.5 text-sm min-h-[48px] tracking-[0.01em]',
+        variant === 'primary' &&
+          'bg-[#12402C] text-[#FAF7F1] hover:bg-[#0B2B1E] shadow-[0_1px_2px_rgba(11,43,30,0.2)] hover:shadow-[0_6px_16px_rgba(11,43,30,0.18)]',
+        variant === 'gold' &&
+          'bg-[#B08A42] text-[#0B2B1E] font-semibold hover:bg-[#C29C52] shadow-[0_1px_2px_rgba(11,43,30,0.2)] hover:shadow-[0_8px_22px_rgba(176,138,66,0.28)]',
+        variant === 'secondary' &&
+          'bg-[#F1ECE1] text-[#191714] hover:bg-[#E5DEC9]',
+        variant === 'outline' &&
+          'border border-[#C5BBA9] text-[#191714] bg-transparent hover:bg-[#F1ECE1] hover:border-[#9E9381]',
+        variant === 'outlineLight' &&
+          'border border-[#FAF7F1]/35 text-[#FAF7F1] bg-transparent hover:bg-[#FAF7F1]/10 hover:border-[#D9BF84]',
+        variant === 'ghost' &&
+          'text-[#191714] hover:bg-[#F1ECE1]',
+        variant === 'danger' &&
+          'bg-[#7D2626] text-[#FAF7F1] hover:bg-[#621E1E]',
         className
       )}
       {...props}
@@ -59,11 +68,11 @@ export function FieldLabel({
 }) {
   return (
     <div className="mb-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-[#1C1A17]">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-[#191714]">
         {children}
         {required && <span className="text-[#7D2626] ml-0.5">*</span>}
       </label>
-      {hint && <p className="text-xs text-[#5C564D] mt-0.5">{hint}</p>}
+      {hint && <p className="text-xs text-[#5A5349] mt-0.5 leading-relaxed">{hint}</p>}
     </div>
   );
 }
@@ -83,7 +92,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#C9C1B3] text-[#1C1A17] placeholder:text-[#8B8378] focus:border-[#14452F] transition-colors',
+        'w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-sm bg-white border border-[#C5BBA9] text-[#191714] placeholder:text-[#8A8073] focus:border-[#12402C] focus:ring-1 focus:ring-[#12402C]/20 transition-colors',
         className
       )}
       {...props}
@@ -97,7 +106,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        'w-full px-3.5 py-3 text-sm bg-white border border-[#C9C1B3] text-[#1C1A17] placeholder:text-[#8B8378] focus:border-[#14452F] transition-colors leading-relaxed',
+        'w-full px-3.5 py-3 text-sm rounded-sm bg-white border border-[#C5BBA9] text-[#191714] placeholder:text-[#8A8073] focus:border-[#12402C] focus:ring-1 focus:ring-[#12402C]/20 transition-colors leading-relaxed',
         className
       )}
       {...props}
@@ -111,7 +120,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#C9C1B3] text-[#1C1A17] focus:border-[#14452F] transition-colors',
+        'w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-sm bg-white border border-[#C5BBA9] text-[#191714] focus:border-[#12402C] focus:ring-1 focus:ring-[#12402C]/20 transition-colors',
         className
       )}
       {...props}
@@ -175,14 +184,14 @@ export function SafeImage({
     return (
       <div
         className={cn(
-          'bg-gradient-to-br from-[#F0ECE3] via-[#E7E1D5] to-[#DFD9CE] flex flex-col items-center justify-center p-6 text-center text-[#5C564D]',
+          'bg-gradient-to-br from-[#F1ECE1] via-[#E8E0D1] to-[#DDD5C7] flex flex-col items-center justify-center p-6 text-center text-[#5A5349]',
           className
         )}
         role="img"
         aria-label={alt}
       >
-        <Landmark className="w-8 h-8 mb-2 text-[#14452F]/60" />
-        <span className="text-xs font-serif text-[#1C1A17]">{fallbackTitle || alt}</span>
+        <Landmark className="w-8 h-8 mb-2 text-[#12402C]/60" />
+        <span className="text-xs font-serif text-[#191714]">{fallbackTitle || alt}</span>
       </div>
     );
   }
@@ -204,14 +213,17 @@ export function SectionHeader({
   title,
   description,
   align = 'left',
+  tone = 'light',
   className,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   align?: 'left' | 'center';
+  tone?: 'light' | 'dark';
   className?: string;
 }) {
+  const isDark = tone === 'dark';
   return (
     <div
       className={cn(
@@ -220,18 +232,79 @@ export function SectionHeader({
       )}
     >
       {eyebrow && (
-        <p className="text-xs font-medium tracking-wider text-[#8C6A2E] mb-3">
+        <p
+          className={cn(
+            'text-xs font-medium tracking-[0.14em] uppercase mb-3',
+            isDark ? 'text-[#D9BF84]' : 'text-[#916E2F]'
+          )}
+        >
           {eyebrow}
         </p>
       )}
-      <h2 className="font-serif text-3xl md:text-4xl font-medium text-[#1C1A17] tracking-tight leading-[1.16]">
+      <h2
+        className={cn(
+          'font-serif text-3xl md:text-[2.5rem] font-medium tracking-tight leading-[1.12]',
+          isDark ? 'text-[#FAF7F1]' : 'text-[#191714]'
+        )}
+      >
         {title}
       </h2>
       {description && (
-        <p className="mt-4 text-base text-[#5C564D] leading-relaxed">
+        <p
+          className={cn(
+            'mt-4 text-base leading-relaxed',
+            isDark ? 'text-[#CFE0D5]' : 'text-[#5A5349]'
+          )}
+        >
           {description}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Lightweight compositor-only scroll reveal respecting prefers-reduced-motion.
+ */
+export function Reveal({
+  children,
+  className,
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      data-visible={visible ? 'true' : 'false'}
+      style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
+      className={cn('cm-reveal', className)}
+    >
+      {children}
     </div>
   );
 }
