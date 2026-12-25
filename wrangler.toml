@@ -1,0 +1,16 @@
+# Cloudflare Pages Deployment Configuration
+# Civic Meridian Grant Foundation
+name = "civic-meridian-grant-foundation"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+APP_URL = "https://civicmeridian.org"
+VITE_POSTHOG_HOST = "https://us.i.posthog.com"
+
+# Configure secrets via Cloudflare Dashboard / Wrangler CLI (never commit secrets):
+# wrangler pages secret put VITE_SUPABASE_URL
+# wrangler pages secret put VITE_SUPABASE_ANON_KEY
+# wrangler pages secret put GOOGLE_APPS_SCRIPT_WEBHOOK_URL
+# wrangler pages secret put GOOGLE_APPS_SCRIPT_SECRET
+# wrangler pages secret put CLOUDFLARE_TURNSTILE_SECRET_KEY
