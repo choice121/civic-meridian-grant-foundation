@@ -58,7 +58,7 @@ export function AuthPanel({
     }
   };
 
-  const sampleProfiles = snapshot?.profiles || [];
+  const sampleProfiles = grantApi.isSupabaseMode ? [] : snapshot?.profiles || [];
   const quickAccounts = allowStaffShortcut
     ? sampleProfiles.filter((p) => ['director@civicmeridian.org', 'm.bennett@civicmeridian.org'].includes(p.email))
     : sampleProfiles.filter((p) =>

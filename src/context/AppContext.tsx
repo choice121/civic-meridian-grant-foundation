@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { grantApi } from '../lib/api';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import { trackEvent } from '../lib/telemetry';
 import type { PlatformSnapshot, Profile } from '../types/grant';
 
@@ -71,6 +72,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshSnapshot();
   }, [refreshSnapshot]);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      const uid = data.session?.user?.id || null;
+      setActiveProfileId(uid);
+      try {
+        if (uid) localStorage.setItem(SESSION_KEY, uid);
+        else localStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      const uid = session?.user?.id || null;
+      setActiveProfileId(uid);
+      try {
+        if (uid) localStorage.setItem(SESSION_KEY, uid);
+        else localStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      if (event !== 'INITIAL_SESSION') {
+        void refreshSnapshot();
+      }
+    });
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [refreshSnapshot]);
+
   const currentUser =
     snapshot && activeProfileId
       ? snapshot.profiles.find((p) => p.id === activeProfileId) || null
@@ -88,6 +123,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    void grantApi.signOutSupabase();
     setActiveProfileId(null);
     try {
       localStorage.removeItem(SESSION_KEY);
