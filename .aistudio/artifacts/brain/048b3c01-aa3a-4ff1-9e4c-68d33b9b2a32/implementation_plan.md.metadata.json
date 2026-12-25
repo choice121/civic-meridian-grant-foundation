@@ -1,6 +1,0 @@
-{
-  "summary":  "Comprehensive architectural, visual design, UX flow, and data strategy plan for the Civic Meridian Grant Foundation national direct cash grant platform—covering the editorial public website, 7-step mobile-optimized application, applicant portal with award disbursement lifecycle, internal administration console, Firebase Firestore live persistence paired with a modular Supabase PostgreSQL migration/adapter layer, and modular Google Apps Script email integration.",
-  "updatedAt":  "2026-12-25T04:07:41.309655327Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}
